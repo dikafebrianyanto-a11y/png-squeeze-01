@@ -463,7 +463,7 @@ function filterFixed(planes: Uint8Array, w: number, h: number, bpp: number, f: n
 // byte shorter, so positions inside a long match skip the chain walk
 // entirely, which keeps deep chains affordable.
 const HASH_BITS = 16;
-const MAX_CHAIN = 32;
+const MAX_CHAIN = 4;
 const MAX_CAND = 4;
 const NICE_LEN = 1000000;
 class Matcher {
@@ -516,7 +516,11 @@ class Matcher {
           bestDist = prevDist;
         }
       }
-      if (i + 2 < d.length && best < NICE_LEN) {
+      // When the inherited match is already long, the chain walk almost
+      // never finds a better candidate at this position, so skip it. The
+      // cutoff is a fixed length, never a clock reading, so the output
+      // stays identical across runs.
+      if (i + 2 < d.length && best < NICE_LEN && best < 24) {
         const h = this.hashAt(i);
         const cap = Math.min(258, end - i);
         let cand = this.head[h];
